@@ -546,6 +546,14 @@ class ColorMatchHandler(BaseHTTPRequestHandler):
             self._send_bytes(logo_file.read_bytes(), "image/png")
             return
 
+        if path == "/favicon.png":
+            fav_file = WEB_DIR / "favicon.png"
+            if not fav_file.exists():
+                self._send_json({"error": "web/favicon.png not found"}, HTTPStatus.NOT_FOUND)
+                return
+            self._send_bytes(fav_file.read_bytes(), "image/png")
+            return
+
         if path == "/api/algorithms":
             self._send_json(
                 {

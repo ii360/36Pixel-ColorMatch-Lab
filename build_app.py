@@ -108,6 +108,13 @@ def build() -> None:
 
     if platform.system() == "Darwin":
         cmd.append("--osx-bundle-identifier=com.36pixel.lutlab")
+        icns = ROOT / "assets" / "app_icon.icns"
+        if icns.exists():
+            cmd.append(f"--icon={icns}")
+    else:
+        ico = ROOT / "assets" / "app_icon.ico"
+        if ico.exists():
+            cmd.append(f"--icon={ico}")
 
     print("[Build] Running PyInstaller on fast local temp disk...")
     env = os.environ.copy()
