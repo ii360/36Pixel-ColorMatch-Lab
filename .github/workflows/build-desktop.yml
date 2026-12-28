@@ -41,14 +41,13 @@ jobs:
       - name: Package macOS .app into zip
         if: runner.os == 'macOS'
         run: |
-          cd dist
-          ditto -c -k --sequesterRsrc --keepParent "36Pixel的多算法仿色实验室.app" "../${{ matrix.artifact_name }}.zip"
+          cp "01_成品应用（直接点这里用）/发给其他Mac电脑_免Python离线版.zip" "${{ matrix.artifact_name }}.zip"
 
       - name: Package Windows folder into zip
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Compress-Archive -Path "dist\36Pixel的多算法仿色实验室" -DestinationPath "${{ matrix.artifact_name }}.zip"
+          Compress-Archive -Path "dist\36Pixel的多算法仿色实验室" -DestinationPath "${{ matrix.artifact_name }}.zip" -Force
 
       - name: Upload standalone app artifact
         uses: actions/upload-artifact@v4
