@@ -6,6 +6,7 @@ __pycache__/
 venv/
 build/
 dist/
+01_成品应用（直接点这里用）/
 *.spec
 
 # Large pretrained models (auto-downloaded on first run / build)

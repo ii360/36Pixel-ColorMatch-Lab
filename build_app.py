@@ -125,10 +125,23 @@ def build() -> None:
     dist_dir.mkdir(exist_ok=True)
     if platform.system() == "Darwin":
         src_app = tmp_dist / f"{APP_NAME}.app"
-        dst_app = dist_dir / f"{APP_NAME}.app"
+        # Set LSUIElement=True so macOS Dock doesn't bounce endlessly waiting for a Cocoa window
+        import plistlib
+
+        plist_path = src_app / "Contents" / "Info.plist"
+        if plist_path.exists():
+            with plist_path.open("rb") as f:
+                pl = plistlib.load(f)
+            pl["LSUIElement"] = True
+            with plist_path.open("wb") as f:
+                plistlib.dump(pl, f)
+
+        out_folder = ROOT / "01_成品应用（直接点这里用）"
+        out_folder.mkdir(exist_ok=True)
+        dst_app = out_folder / f"{APP_NAME}.app"
         if dst_app.exists():
             shutil.rmtree(dst_app, ignore_errors=True)
-        zip_out = dist_dir / f"{APP_NAME}_macOS_arm64_免Python离线版.zip"
+        zip_out = out_folder / "发给其他Mac电脑_免Python离线版.zip"
         if zip_out.exists():
             zip_out.unlink()
         print("[Build] Packaging macOS .app into clean zip archive...")
