@@ -67,7 +67,6 @@ python3 web_app.py --open
 
 ## 项目结构
 - `web_app.py` / `desktop_launcher.py`：本地 Web 服务与桌面应用启动入口
-- `web/index.html` / `web/logo.png`：Google Gemini 暗色风格 Web 工作台界面与品牌 Logo
 - `dl_algorithms.py`：PyTorch 深度学习仿色引擎（NILUT / 语义对应 / DeepLabV3 中性域 / 神经三区影调 / MediaPipe 双模式人像蒙版）
 - `algorithms.py`：15 种算法统一注册表、人脸/背景分离调色与 3D LUT 蒸馏
 - `lut_engine.py` / `color_space.py`：Oklab 色彩空间、切片最优传输、`.cube` 导出与死黑/死白边框保护
