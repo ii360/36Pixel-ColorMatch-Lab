@@ -1,0 +1,76 @@
+name: Build Standalone Desktop Apps (macOS & Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            artifact_name: 36Pixel-LUT-Lab-macOS-arm64
+            target: dist/36Pixel的多算法仿色实验室.app
+          - os: windows-latest
+            artifact_name: 36Pixel-LUT-Lab-Windows-x64
+            target: dist/36Pixel的多算法仿色实验室
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build offline standalone app (with bundled pretrained models)
+        run: python build_app.py
+
+      - name: Package macOS .app into zip
+        if: runner.os == 'macOS'
+        run: |
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent "36Pixel的多算法仿色实验室.app" "../${{ matrix.artifact_name }}.zip"
+
+      - name: Package Windows folder into zip
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist\36Pixel的多算法仿色实验室" -DestinationPath "${{ matrix.artifact_name }}.zip"
+
+      - name: Upload standalone app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_name }}.zip
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub Release with macOS & Windows apps
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*.zip
+          generate_release_notes: true
