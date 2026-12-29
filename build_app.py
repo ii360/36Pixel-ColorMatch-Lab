@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-APP_NAME = "36Pixel的多算法仿色实验室"
+APP_NAME = os.environ.get("PRISM_APP_NAME", "36Pixel的多算法仿色实验室")
 ROOT = Path(__file__).resolve().parent
 
 
@@ -162,7 +162,19 @@ def build() -> None:
         if dst_dir.exists():
             shutil.rmtree(dst_dir, ignore_errors=True)
         shutil.copytree(src_dir, dst_dir)
-        print(f"\n[Build] SUCCESS! Windows App folder created at: {dst_dir}")
+        zip_out = dist_dir / f"{APP_NAME}_Windows_x64.zip"
+        if zip_out.exists():
+            zip_out.unlink()
+        print("[Build] Packaging Windows app folder into zip archive...")
+        import zipfile
+
+        with zipfile.ZipFile(zip_out, "w", zipfile.ZIP_DEFLATED) as zf:
+            for file_path in dst_dir.rglob("*"):
+                if file_path.is_file():
+                    arcname = Path(APP_NAME) / file_path.relative_to(dst_dir)
+                    zf.write(file_path, arcname)
+        size_mb = zip_out.stat().st_size / (1024 * 1024)
+        print(f"\n[Build] SUCCESS!\n  Dir : {dst_dir}\n  Zip : {zip_out} ({size_mb:.1f} MB)")
 
 
 if __name__ == "__main__":
